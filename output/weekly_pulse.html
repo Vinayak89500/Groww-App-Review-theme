@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Groww App — Weekly Review Pulse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-card: rgba(255,255,255,0.04);
+            --bg-card-hover: rgba(255,255,255,0.07);
+            --border-subtle: rgba(255,255,255,0.08);
+            --text-primary: #f0f0f5;
+            --text-secondary: #9a9ab0;
+            --text-muted: #6b6b80;
+            --accent-green: #00d68f;
+            --accent-green-glow: rgba(0,214,143,0.15);
+            --accent-orange: #ff9f43;
+            --accent-orange-glow: rgba(255,159,67,0.15);
+            --accent-red: #ff6b6b;
+            --accent-red-glow: rgba(255,107,107,0.15);
+            --accent-blue: #4e7cff;
+            --accent-blue-glow: rgba(78,124,255,0.15);
+            --accent-purple: #a855f7;
+            --accent-purple-glow: rgba(168,85,247,0.15);
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-warm: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-cool: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background orbs */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .bg-orb-1 { width: 400px; height: 400px; background: #764ba2; top: -100px; left: -100px; }
+        .bg-orb-2 { width: 350px; height: 350px; background: #4facfe; bottom: -50px; right: -80px; animation-delay: -7s; }
+        .bg-orb-3 { width: 250px; height: 250px; background: #f5576c; top: 50%; left: 60%; animation-delay: -14s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -40px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 24px 60px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 100px;
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        .header-badge .dot {
+            width: 6px; height: 6px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+        .header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 30%, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        .header-meta {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .header-meta strong {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 18px 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.12);
+        }
+        .stat-number {
+            font-size: 28px;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-top: 4px;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 28px;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .section-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .section-icon.themes { background: var(--accent-orange-glow); }
+        .section-icon.voices { background: var(--accent-blue-glow); }
+        .section-icon.actions { background: var(--accent-green-glow); }
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        /* Theme cards */
+        .theme-list { display: flex; flex-direction: column; gap: 10px; }
+        .theme-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 16px 18px;
+            transition: all 0.3s ease;
+        }
+        .theme-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateX(4px);
+            border-color: rgba(255,255,255,0.12);
+        }
+        .theme-rank {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .theme-rank.r1 { background: var(--accent-red-glow); color: var(--accent-red); }
+        .theme-rank.r2 { background: var(--accent-orange-glow); color: var(--accent-orange); }
+        .theme-rank.r3 { background: var(--accent-blue-glow); color: var(--accent-blue); }
+        .theme-info { flex: 1; }
+        .theme-name {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .theme-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .theme-count {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.05);
+            padding: 4px 10px;
+            border-radius: 100px;
+            flex-shrink: 0;
+        }
+
+        /* Quote cards */
+        .quote-list { display: flex; flex-direction: column; gap: 10px; }
+        .quote-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .quote-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateX(4px);
+            border-color: rgba(255,255,255,0.12);
+        }
+        .quote-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+        }
+        .quote-card.negative::before { background: var(--accent-red); }
+        .quote-card.positive::before { background: var(--accent-green); }
+        .quote-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+        .quote-text::before { content: '"'; font-weight: 700; color: var(--text-muted); }
+        .quote-text::after { content: '"'; font-weight: 700; color: var(--text-muted); }
+        .quote-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .quote-rating.low { background: var(--accent-red-glow); color: var(--accent-red); }
+        .quote-rating.high { background: var(--accent-green-glow); color: var(--accent-green); }
+
+        /* Action cards */
+        .action-list { display: flex; flex-direction: column; gap: 10px; }
+        .action-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 16px 18px;
+            transition: all 0.3s ease;
+        }
+        .action-card:hover {
+            background: var(--bg-card-hover);
+            transform: translateX(4px);
+            border-color: rgba(255,255,255,0.12);
+        }
+        .action-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--accent-green-glow);
+            color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .action-text {
+            font-size: 14px;
+            line-height: 1.55;
+            color: var(--text-primary);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-subtle);
+            animation: fadeInUp 0.6s ease-out 0.5s both;
+        }
+        .footer-text {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .footer-logo .groww-g {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, #00d68f, #00b377);
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .section:nth-child(1) { animation: fadeInUp 0.6s ease-out 0.15s both; }
+        .section:nth-child(2) { animation: fadeInUp 0.6s ease-out 0.25s both; }
+        .section:nth-child(3) { animation: fadeInUp 0.6s ease-out 0.35s both; }
+
+        /* Print styles */
+        @media print {
+            body { background: #fff; color: #1a1a2e; }
+            .bg-orb { display: none; }
+            .stat-card, .theme-card, .quote-card, .action-card {
+                background: #f8f9fa;
+                border-color: #e2e8f0;
+            }
+            .header h1 {
+                background: none;
+                -webkit-text-fill-color: #1a1a2e;
+                color: #1a1a2e;
+            }
+            .stat-number {
+                background: none;
+                -webkit-text-fill-color: #5b21b6;
+                color: #5b21b6;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { padding: 24px 16px 40px; }
+            .header h1 { font-size: 24px; }
+            .stats-row { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            .stat-number { font-size: 22px; }
+            .stat-card { padding: 12px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-badge">
+                <span class="dot"></span>
+                Weekly Pulse Report
+            </div>
+            <h1>📊 Groww App Review Pulse</h1>
+            <div class="header-meta">
+                <strong>Week of March 08, 2026</strong> &nbsp;·&nbsp; App Store & Play Store
+            </div>
+        </header>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-number">54</div>
+                <div class="stat-label">Reviews Analyzed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Themes Found</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">2</div>
+                <div class="stat-label">Sources</div>
+            </div>
+        </div>
+
+        <!-- Top Themes -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon themes">🔥</div>
+                <h2 class="section-title">Top Themes</h2>
+            </div>
+            <div class="theme-list">
+                <div class="theme-card">
+                    <div class="theme-rank r1">#1</div>
+                    <div class="theme-info">
+                        <div class="theme-name">Technical Glitches</div>
+                        <div class="theme-desc">Issues with app performance and functionality</div>
+                    </div>
+                    <div class="theme-count">36 reviews</div>
+                </div>
+                <div class="theme-card">
+                    <div class="theme-rank r2">#2</div>
+                    <div class="theme-info">
+                        <div class="theme-name">Poor Customer Support</div>
+                        <div class="theme-desc">Concerns with support quality and responsiveness</div>
+                    </div>
+                    <div class="theme-count">17 reviews</div>
+                </div>
+                <div class="theme-card">
+                    <div class="theme-rank r3">#3</div>
+                    <div class="theme-info">
+                        <div class="theme-name">App Crashes</div>
+                        <div class="theme-desc">Instances of the app crashing or failing to load</div>
+                    </div>
+                    <div class="theme-count">1 review</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Voices -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon voices">💬</div>
+                <h2 class="section-title">User Voices</h2>
+            </div>
+            <div class="quote-list">
+                <div class="quote-card negative">
+                    <div class="quote-text">This Is worst app For Option Trading Order Doesn't Execute Proper Glitch Problem. Always Results In losses 😡</div>
+                    <span class="quote-rating low">⭐ 1/5</span>
+                </div>
+                <div class="quote-card negative">
+                    <div class="quote-text">Your application is always hang and chart also not updated properly india ka sabse bakwas application hai don't install pura barbaad kr dega</div>
+                    <span class="quote-rating low">⭐ 1/5</span>
+                </div>
+                <div class="quote-card positive">
+                    <div class="quote-text">good performance 👍</div>
+                    <span class="quote-rating high">⭐ 5/5</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Ideas -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon actions">🎯</div>
+                <h2 class="section-title">Action Ideas</h2>
+            </div>
+            <div class="action-list">
+                <div class="action-card">
+                    <div class="action-num">1</div>
+                    <div class="action-text">Investigate and resolve technical glitches causing app crashes and performance issues</div>
+                </div>
+                <div class="action-card">
+                    <div class="action-num">2</div>
+                    <div class="action-text">Improve customer support responsiveness and quality to address user concerns</div>
+                </div>
+                <div class="action-card">
+                    <div class="action-num">3</div>
+                    <div class="action-text">Conduct a thorough review of the app's trading functionality to prevent order execution issues</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-text">Auto-generated from 3 themes across public App Store & Play Store reviews</div>
+            <div class="footer-logo">
+                <span class="groww-g">G</span>
+                Groww Review Pulse · Powered by Groq LLM
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
